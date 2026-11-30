@@ -15,6 +15,7 @@ class MenuController extends Controller
         return view('menu.index', compact('menus'));
     }
 
+<<<<<<< HEAD
     // Katalog publik (tanpa login, hanya lihat)
     public function katalog()
     {
@@ -22,6 +23,8 @@ class MenuController extends Controller
         return view('menu.katalog', compact('menus'));
     }
 
+=======
+>>>>>>> fitur-aurora
     // Form tambah
     public function create()
     {

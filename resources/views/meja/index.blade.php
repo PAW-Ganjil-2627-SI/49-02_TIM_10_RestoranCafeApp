@@ -35,6 +35,15 @@
                 </div>
             </div>
 
+<<<<<<< HEAD
+=======
+            @if(session('success'))
+                <div class="alert-success">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+>>>>>>> fitur-aurora
             <table>
                 <thead>
                     <tr>
@@ -60,7 +69,11 @@
                             <td>
                                 <div class="aksi-wrap">
                                     <a href="{{ route('meja.edit', $meja) }}" class="aksi edit">EDIT</a>
+<<<<<<< HEAD
                                     <form action="{{ route('meja.destroy', $meja) }}" method="POST" data-confirm="Yakin hapus meja ini?" style="display:inline-block; margin:0; padding:0; background:none; border:none; box-shadow:none;">
+=======
+                                    <form action="{{ route('meja.destroy', $meja) }}" method="POST" onsubmit="return confirm('Yakin hapus meja ini?')" style="display:inline-block; margin:0; padding:0; background:none; border:none; box-shadow:none;">
+>>>>>>> fitur-aurora
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="aksi hapus">HAPUS</button>
@@ -84,6 +97,9 @@
         </div>
     </div>
 
+<<<<<<< HEAD
     @include('partials.popup')
+=======
+>>>>>>> fitur-aurora
 </body>
 </html>

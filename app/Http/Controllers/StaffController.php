@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 
 class StaffController extends Controller
 {
+<<<<<<< HEAD
     public function index(Request $request)
     {
         $search = trim((string) $request->input('search'));
@@ -25,6 +26,12 @@ class StaffController extends Controller
             ->get();
 
         return view('staff.index', compact('pegawai', 'search'));
+=======
+    public function index()
+    {
+        $pegawai = Staff::orderBy('id', 'desc')->get();
+        return view('staff.index', compact('pegawai'));
+>>>>>>> fitur-aurora
     }
 
     // Hak akses Pegawai: hanya lihat profil sendiri
@@ -78,7 +85,11 @@ class StaffController extends Controller
         // Akun login pegawai ikut dihapus
         User::where('pegawai_id', $staff->id)->delete();
         $staff->delete();
+<<<<<<< HEAD
 
+=======
+        
+>>>>>>> fitur-aurora
         return redirect()->route('staff.index')
             ->with('success', 'Data pegawai berhasil dihapus.');
     }
