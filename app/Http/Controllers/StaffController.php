@@ -78,7 +78,6 @@ class StaffController extends Controller
         // Akun login pegawai ikut dihapus
         User::where('pegawai_id', $staff->id)->delete();
         $staff->delete();
-
         return redirect()->route('staff.index')
             ->with('success', 'Data pegawai berhasil dihapus.');
     }
