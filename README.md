@@ -1,96 +1,74 @@
-# Sistem Data Pegawai Restaurant & Cafe
+# Sistem Restoran & Cafe (Tim 10)
 
-Aplikasi Laravel untuk mengelola data pegawai restoran dengan hak akses berdasarkan role.
+Aplikasi Laravel terintegrasi untuk Restoran & Cafe: web (Blade) dan API internal dalam satu project.
 
-Aurora Aquilla Pramesti (NIM 102022500058).
+## Modul
 
----
+| Modul | Fitur | Akses |
+|---|---|---|
+| Buku Menu | CRUD menu + upload foto, katalog publik `/katalog` | Katalog: publik. CRUD: Admin & Pegawai |
+| Master Meja & Area | CRUD meja (status `tersedia` / `terisi`) | Admin & Pegawai |
+| Staff & Pegawai | CRUD pegawai (Chef, Waiter, Kasir) + akun login | Admin. Pegawai hanya lihat `/profil` |
 
-## Hak Akses
+## Autentikasi & Middleware
 
-Admin
-- Melihat, menambah, mengubah, dan menghapus data pegawai.
-- Bisa membuatkan akun login saat menambah pegawai baru.
+- Web: session login (`guest`, `auth`) dan `role:admin` (`RoleMiddleware`, 403 jika bukan admin).
+- API: Bearer token (`api.token` / `ApiTokenAuth`, token disimpan ter-hash sha256) dan `role:admin`.
 
-Pegawai
-- Hanya bisa melihat profil sendiri.
-- Tidak bisa membuka halaman data pegawai (muncul error 403).
+## API Internal (prefix `/api`)
 
----
+| Method | Endpoint | Akses |
+|---|---|---|
+| POST | `/login` | Publik, mengembalikan token |
+| GET | `/menu`, `/menu/{id}` | Publik (filter `kategori`, `search`) |
+| GET / POST | `/me`, `/logout` | Token |
+| POST / PUT / DELETE | `/menu`, `/menu/{id}` | Token |
+| GET / POST / PUT / DELETE | `/meja`, `/meja/{id}` | Token |
+| GET / POST / PUT / DELETE | `/staff`, `/staff/{id}` | Token + Admin |
+
+Header: `Authorization: Bearer <token>`. Update menu dengan foto: kirim `POST` multipart dengan field `_method=PUT`.
 
 ## Kebutuhan
 
-- PHP 8.3 atau lebih baru
-- Composer
-- MySQL (Laragon atau XAMPP)
-- Internet (DataTables dan jQuery dimuat dari CDN)
-
----
+- PHP 8.3+, Composer, MySQL (Laragon / XAMPP)
 
 ## Cara Menjalankan
 
-1. Clone repo, lalu masuk ke foldernya.
+```bash
+git clone https://github.com/PAW-Ganjil-2627-SI/49-02_TIM_10_RestaurantCafeApp.git
+cd 49-02_TIM_10_RestaurantCafeApp
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-   git clone https://github.com/auroraquill/102022500058-AURORA-AQUILLA-PRAMESTI-HAK-ASES.git
-   cd 102022500058-AURORA-AQUILLA-PRAMESTI-HAK-ASES
-   
+Buat database kosong (nama sesuai `DB_DATABASE` di `.env`), lalu:
 
-2. Pasang dependency.
+```bash
+php artisan migrate --seed
+php artisan serve
+```
 
-   composer install
-   
-
-3. Salin konfigurasi dan buat app key.
-
-   cp .env.example .env
-   php artisan key:generate
-
-4. Buat database kosong bernama `db_pegawai` di MySQL, lalu cek file `.env`.
-
-   DB_CONNECTION=mysql
-   DB_HOST=127.0.0.1
-   DB_PORT=3306
-   DB_DATABASE=db_pegawai
-   DB_USERNAME=root
-   DB_PASSWORD=
-
-5. Buat tabel dan isi data awal.
-
-   php artisan migrate --seed
-
-6. Jalankan server, lalu buka http://localhost:8000
-
-   php artisan serve
-
----
+Buka http://localhost:8000
 
 ## Akun Demo
 
-Admin:
-- Email: `admin@resto.test`
-- Password: `admin123`
-
-Pegawai (password semuanya `pegawai123`):
-- `rora@resto.test`
-- `cantika@resto.test`
-- `qila@resto.test`
-- `moja@resto.test`
-- `daaniys@resto.test`
-- `villa@resto.test`
+- Admin: `admin@resto.test` / `admin123`
+- Pegawai (password `pegawai123`): `rora@resto.test`, `cantika@resto.test`, `qila@resto.test`, `moja@resto.test`, `daaniys@resto.test`, `villa@resto.test`
 
 Akun ini hanya untuk tugas, jangan dipakai di server produksi.
 
 ## Cara Menguji Hak Akses
 
-1. Login sebagai admin. Kamu masuk ke halaman Data Pegawai dan bisa tambah, ubah, hapus.
-2. Logout, lalu login sebagai pegawai. Kamu masuk ke halaman Profil Saya.
-3. Sebagai pegawai, buka `http://localhost:8000/staff`. Hasilnya error 403.
+1. Login sebagai admin: bisa akses Menu, Meja, dan Staff (tambah, ubah, hapus).
+2. Login sebagai pegawai: bisa Menu dan Meja, tapi `/staff` menghasilkan 403. Profil sendiri di `/profil`.
+3. API: `POST /api/login` → pakai token untuk `GET /api/staff` (pegawai: 403, admin: 200).
 
 ## File Penting
 
-- `routes/web.php` : pembagian route admin dan pegawai
-- `app/Http/Middleware/RoleMiddleware.php` : pembatas akses per role
-- `app/Http/Controllers/` : AuthController, StaffController, StaffEditController
-- `database/migrations/` : struktur tabel pegawai dan users
-- `database/seeders/` : data pegawai dan akun demo
-- `resources/views/` : halaman login, data pegawai, dan profil
+- `routes/web.php`, `routes/api.php` : daftar route web dan API
+- `app/Http/Middleware/` : `RoleMiddleware`, `ApiTokenAuth`
+- `app/Http/Controllers/` : controller web (Auth, Menu, Meja, Staff)
+- `app/Http/Controllers/Api/` : controller API
+- `database/migrations/`, `database/seeders/` : struktur tabel dan data awal
+- `resources/views/` : halaman Blade
