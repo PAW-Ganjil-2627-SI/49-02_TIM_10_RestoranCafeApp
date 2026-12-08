@@ -43,7 +43,7 @@ class StaffController extends Controller
     {
         $data = $request->validate([
             'nama'     => 'required|string|max:100',
-            'jabatan'  => 'required|string|max:50',
+            'jabatan'  => 'required|in:Chef,Waiter,Kasir',
             'kontak'   => 'required|string|max:20',
             'email'    => 'nullable|email|unique:users,email',
             'password' => 'nullable|required_with:email|min:6',
@@ -73,11 +73,34 @@ class StaffController extends Controller
             ->with('success', 'Pegawai ' . $data['nama'] . ' berhasil ditambahkan.');
     }
 
+    public function edit(Staff $staff)
+    {
+        return view('staff.edit', compact('staff'));
+    }
+
+    public function update(Request $request, Staff $staff)
+    {
+        $data = $request->validate([
+            'nama'    => 'required|string|max:100',
+            'jabatan' => 'required|in:Chef,Waiter,Kasir',
+            'kontak'  => 'required|string|max:20',
+        ]);
+
+        $staff->update($data);
+
+        // nama di akun login ikut disamakan
+        User::where('pegawai_id', $staff->id)->update(['name' => $data['nama']]);
+
+        return redirect()->route('staff.index')
+            ->with('success', 'Data pegawai berhasil diperbarui.');
+    }
+
     public function destroy(Staff $staff)
     {
         // Akun login pegawai ikut dihapus
         User::where('pegawai_id', $staff->id)->delete();
         $staff->delete();
+
         return redirect()->route('staff.index')
             ->with('success', 'Data pegawai berhasil dihapus.');
     }

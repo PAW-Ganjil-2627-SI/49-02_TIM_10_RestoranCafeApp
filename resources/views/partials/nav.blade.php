@@ -5,7 +5,7 @@
     @if (auth()->user()->isAdmin())
         <a href="{{ route('staff.index') }}">Staff &amp; Pegawai</a>
     @else
-        <a href="{{ route('profil') }}">Profil Saya</a>
+        <a href="{{ route('staff.profil') }}">Profil Saya</a>
     @endif
 
     <span class="nav-user">

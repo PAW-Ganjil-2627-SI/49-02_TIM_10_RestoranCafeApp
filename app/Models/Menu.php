@@ -13,8 +13,7 @@ class Menu extends Model
     'nama',
     'kategori',
     'harga',
-    'deskripsi',
-    'foto', // ganti dari gambar ke foto sesuai kodingan form kamu
+    'foto',
     'halal'
 ];
 }
