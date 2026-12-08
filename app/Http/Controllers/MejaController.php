@@ -20,13 +20,9 @@ class MejaController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'nomor_meja' => 'required|string|max:50',
-            'kapasitas'  => 'required|integer|min:1',
-            'status'     => 'required|string',
-        ]);
+        $data = $this->validated($request);
 
-        Meja::create($request->all());
+        Meja::create($data);
 
         return redirect()->route('meja.index')->with('success', 'Meja berhasil ditambahkan!');
     }
@@ -38,13 +34,9 @@ class MejaController extends Controller
 
     public function update(Request $request, Meja $meja)
     {
-        $request->validate([
-            'nomor_meja' => 'required|string|max:50',
-            'kapasitas'  => 'required|integer|min:1',
-            'status'     => 'required|string',
-        ]);
+        $data = $this->validated($request);
 
-        $meja->update($request->all());
+        $meja->update($data);
 
         return redirect()->route('meja.index')->with('success', 'Meja berhasil diperbarui.');
     }
@@ -53,5 +45,14 @@ class MejaController extends Controller
     {
         $meja->delete();
         return redirect()->route('meja.index')->with('success', 'Meja berhasil dihapus.');
+    }
+
+    private function validated(Request $request): array
+    {
+        return $request->validate([
+            'nomor_meja' => 'required|string|max:50',
+            'kapasitas'  => 'required|integer|min:1',
+            'status'     => 'required|in:tersedia,terisi',
+        ]);
     }
 }
